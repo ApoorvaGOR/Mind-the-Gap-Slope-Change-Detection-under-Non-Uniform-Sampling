@@ -75,7 +75,7 @@ def build_panels():
         key = row["fips_code"], timestamp
         if key in observations or not START <= timestamp <= END or elapsed % timedelta(minutes=15):
             raise ValueError(f"Unexpected source observation: {key}")
-        observations[key] = int(row["customers_out"]) if row["customers_out"] else None
+        observations[key] = int(row["customers_out"] or "0")
 
     for window, start in WINDOWS.items():
         timestamps = [
@@ -89,11 +89,11 @@ def build_panels():
                 fips = county["county_fips"]
                 customers = int(county["modeled_electric_customers_2022"])
                 population = county["acs_population_2017_2021"]
-                value = observations.get((fips, timestamp))
-                customer_rate = f"{100 * value / customers:.8f}" if value is not None else ""
+                value = observations.get((fips, timestamp), 0)
+                customer_rate = f"{100 * value / customers:.8f}"
                 resident_rate = (
                     f"{1000 * value / int(population):.8f}"
-                    if value is not None and population else ""
+                    if population else ""
                 )
                 rows.append((
                     timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"), f"{hours:g}", fips, county["county"],
