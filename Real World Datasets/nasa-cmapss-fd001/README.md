@@ -22,5 +22,5 @@ To rebuild both CSVs from the included workbook, run `python3 scripts/prepare_da
 
 ## Data citation
 
-- Saxena, A., and Goebel, K. (2008). *Turbofan Engine Degradation Simulation Data Set*. NASA Ames Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA. [NASA dataset record](https://c3.ndc.nasa.gov/dashlink/resources/139/)
+- Saxena, A., and Goebel, K. (2008). *Turbofan Engine Degradation Simulation Data Set*. NASA Ames Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA. [NASA Open Data Portal dataset and download](https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data) · [NASA Ames archive record](https://c3.ndc.nasa.gov/dashlink/resources/139/)
 - Saxena, A., Goebel, K., Simon, D., and Eklund, N. (2008). *Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation*. International Conference on Prognostics and Health Management (PHM08), Denver, CO. [Paper DOI](https://doi.org/10.1109/PHM.2008.4711414)
