@@ -1,53 +1,54 @@
 # Texas power outages during Hurricane Nicholas
 
-The [analysis panel](data/texas_outages_34kt_to_landfall.csv) contains 5,160 rows from Oak Ridge National Laboratory EAGLE-I. Both fits use the absolute number of customers without power (`customers_out`) in the 24 Texas counties intersecting Hurricane Nicholas’s 34 kt footprint through landfall. Missing counts are filled with zero. Each county has 215 quarter-hour observations. The window begins September 12, 2021 at 00:00 UTC and ends at Nicholas landfall on September 14 at 05:30 UTC, inclusive. [NHC report](https://www.nhc.noaa.gov/data/tcr/AL142021_Nicholas.pdf#page=3)
+Use [texas_outages_34kt_to_landfall.csv](data/texas_outages_34kt_to_landfall.csv) for the outage series. Each row gives the number of electric customers without power in one county at one time. The panel contains **24 counties × 215 timestamps = 5,160 rows**. The [fitting code](../../optimization%20problem/real_data.py) also reads [counties_34kt.csv](data/counties_34kt.csv) to check county membership.
 
-## Statewide reference panels
+## Why 53.5 hours?
 
-These panels cover all 254 Texas counties and are retained for reference. The 56-hour window runs from September 12, 2021 at 00:00 UTC through September 14 at 08:00 UTC, inclusive. The nested 8-hour window starts September 14 at 00:00 UTC and ends at the same time.
+We chose **September 12, 2021 at 00:00 UTC** as a common starting point to include observations before the storm’s estimated wind footprint reached any selected county. This is hour zero on the plots. The endpoint is the [National Hurricane Center’s reported landfall](https://www.nhc.noaa.gov/data/tcr/AL142021_Nicholas.pdf#page=3) on **September 14 at 05:30 UTC**.
 
-| Window | 15-minute timestamps | County-time rows | Source counts | Missing counts filled with zero |
-|---|---:|---:|---:|---:|
-| 53.5 hours through landfall | 215 | 54,610 | 11,896 | 42,714 |
-| 56 hours | 225 | 57,150 | 12,395 | 44,755 |
-| 8 hours | 33 | 8,382 | 2,037 | 6,345 |
+The two full days to midnight on September 14 contribute 48 hours. Another 5 hours and 30 minutes brings the total to 53.5 hours. At 15-minute spacing, that gives 214 intervals and **215 timestamps** including both endpoints.
 
-The processed panels use zero for absent county-time records and blank outage counts. EAGLE-I omits entries with zero outages, so a zero in a processed panel can represent either zero outages or a collection gap. The original extract preserves all source rows, including 51 blank outage counts in the 56-hour window. [EAGLE-I data descriptor](https://doi.org/10.1038/s41597-024-03095-5)
+## How were the 24 counties selected?
 
-## Files
+1. Start with all 254 Texas county polygons from the 2021 U.S. Census Bureau boundaries.
+2. Read the storm center and the estimated reach of winds of at least 34 knots from the National Hurricane Center (NHC) best track. The reach varies by quadrant and over time. The first available 34-knot record is September 12 at 12:00 UTC.
+3. From that record through landfall, linearly interpolate the center and the four radii every 15 minutes. At each time, draw one sector per nonzero radius using distances on the WGS84 ellipsoid. Together the sectors form the estimated wind footprint.
+4. Keep a county if its polygon touches or overlaps the footprint at least once. This selects **24 distinct counties**. The [county list](data/counties_34kt.csv) records each county’s first overlap in UTC.
 
-| File | Contents |
+Every selected county contributes the full 53.5 hours, including observations before its first overlap. The geographic rule measures potential exposure. It cannot establish what caused an individual outage.
+
+## How to read the panel
+
+| Column | Meaning |
 |---|---|
-| [Analysis panel](data/texas_outages_34kt_to_landfall.csv) | UTC timestamp, elapsed hours, county FIPS, county name and absolute outage count |
-| [Statewide landfall panel](data/texas_outages_to_landfall.csv), [56-hour panel](data/texas_outages_56h.csv) and [8-hour panel](data/texas_outages_8h.csv) | One row per quarter hour and county. `elapsed_hours` starts at zero in each window. `customers_out` is the absolute outage count. |
-| [County identifiers](data/counties.csv) | Texas county names and FIPS codes |
-| [EAGLE-I source extract](data/eaglei_source_observations.csv) | 12,446 Texas source rows in their original order, with their original fields and values |
+| `timestamp_utc` | Observation time in UTC |
+| `elapsed_hours` | Hours since the common start, from 0 to 53.5 in steps of 0.25 |
+| `county_fips` | Five-digit county identifier used to match outage records to Census polygons |
+| `county` | County name from the Census boundary file |
+| `customers_out` | Absolute number of electric customers without power at that time, used directly in both fits |
 
-## Rebuild and cite
+Of the 5,160 county-time pairs, 3,319 have a reported count. We assign zero to the 2 blank counts and 1,839 pairs with no record. EAGLE-I omits zero-outage entries, so a zero can also reflect a gap in reporting. See the [EAGLE-I data descriptor](https://doi.org/10.1038/s41597-024-03095-5).
 
-From this directory, run the following command with Python 3.10 or later.
+## Rebuild the two CSVs
+
+With the [repository dependencies](../../requirements.txt) installed, run this command from the directory containing this README. Leave both compressed archives intact.
 
 ```sh
 python3 scripts/prepare_data.py
 ```
 
-To refresh the source extracts, pass the original [2021 EAGLE-I CSV](https://ndownloader.figshare.com/files/42547891) and [ACS 5-year geography file](https://www2.census.gov/programs-surveys/acs/summary_file/2021/table-based-SF/documentation/Geos20215YR.txt) in this order.
+The command runs offline. It overwrites the two files in `data/` and leaves the three inputs in `sources/` unchanged.
 
-```sh
-python3 scripts/prepare_data.py --sources eaglei_outages_2021.csv Geos20215YR.txt
-```
+| File | Purpose |
+|---|---|
+| [EAGLE-I extract](sources/eaglei_source_observations.csv) | Preserves 11,947 Texas source rows within the 53.5-hour window, before county selection or zero filling. Keeping statewide observations lets the geographic selection be reproduced independently. |
+| [NHC best track](sources/bal142021.dat.gz) | Contains Nicholas’s storm positions and quadrant wind radii in nautical miles. The script reads the 34-knot records from this [NHC archive](https://ftp.nhc.noaa.gov/atcf/archive/2021/bal142021.dat.gz). |
+| [Census boundaries](sources/cb_2021_us_county_500k.zip) | Contains the [2021 U.S. county shapefile at 1:500,000](https://www2.census.gov/geo/tiger/GENZ2021/shp/cb_2021_us_county_500k.zip) and supporting files. Supplies the polygons, names and county codes. |
+| [select_counties.py](scripts/select_counties.py) | Computes the wind footprints and writes the county list with first overlap times. Called automatically by the preparation script. |
+| [prepare_data.py](scripts/prepare_data.py) | Runs county selection, matches EAGLE-I observations by county code and UTC time, fills missing counts and writes the complete panel. |
 
-- Brelsford, C. et al. (2023). *The Environment for Analysis of Geo-Located Energy Information’s Recorded Electricity Outages 2014–2022*. Figshare, version 1. [Dataset DOI](https://doi.org/10.6084/m9.figshare.24237376.v1)
+### EAGLE-I source and optional refresh
 
-## County selection for the multidimensional fit
+Brelsford, C. et al. (2023). *The Environment for Analysis of Geo-Located Energy Information’s Recorded Electricity Outages 2014–2022*. [Figshare, version 1](https://doi.org/10.6084/m9.figshare.24237376.v1).
 
-The statewide panel is retained for reproducibility. [County selection](data/counties_34kt.csv) lists the 24 counties whose polygons touched or overlapped Nicholas’s estimated 34 kt wind footprint at any quarter hour through landfall, with the first overlap in UTC. Both fits use absolute customer outage counts (`customers_out`) at all 215 timestamps for all 24 counties. No population or electric-customer denominator is needed. Geographic overlap indicates potential exposure and does not establish the cause of an outage.
-
-[select_counties.py](scripts/select_counties.py) linearly interpolates storm centers and quadrant-specific 34 kt radii between [NHC best-track fixes](https://ftp.nhc.noaa.gov/atcf/archive/2021/bal142021.dat.gz) through September 14 at 05:30 UTC. It constructs geodesic sectors on WGS84 and intersects them with [2021 Census county polygons at 1:500,000](https://www2.census.gov/geo/tiger/GENZ2021/shp/cb_2021_us_county_500k.zip).
-
-The original [NHC ATCF best track](sources/bal142021.dat.gz) supplies quadrant radii. HURDAT2 is not required. The [Census archive](sources/cb_2021_us_county_500k.zip) includes the shapefile and its supporting files. Leave both archives compressed. To regenerate the selection and analysis panel offline, run the following from this dataset directory with GeoPandas, pyogrio, NumPy, pandas, pyproj and Shapely installed.
-
-```sh
-python3 scripts/select_counties.py sources/bal142021.dat.gz sources/cb_2021_us_county_500k.zip
-python3 scripts/prepare_data.py
-```
+Only to replace the included extract, download the [annual 2021 CSV](https://ndownloader.figshare.com/files/42547891) and run `python3 scripts/prepare_data.py --source eaglei_outages_2021.csv`. This filters the annual file to Texas and the inclusive time window before rebuilding both outputs.

@@ -13,4 +13,4 @@ python3 -m venv .venv
 
 After dependencies are installed, the rebuild runs offline. It regenerates the Nicholas 34 kt county selection, the outage panels, the Helene river data and the NASA FD001 engine data. It overwrites the prepared CSVs, fit tables and representative PDF and PNG figures. To run only the fits with the saved data, use `.venv/bin/python "optimization problem/run_analysis.py"`.
 
-The rebuild starts from the included Texas EAGLE-I extract and county metadata, NHC track, Census boundaries, USGS snapshot and NASA engine workbook. Refreshing those snapshots from upstream archives is separate. See each dataset README for sources and scope.
+The rebuild starts from the included Texas EAGLE-I extract, NHC track, Census boundaries, USGS snapshot and NASA engine workbook. Refreshing those snapshots from upstream archives is separate. See each dataset README for sources and scope.
