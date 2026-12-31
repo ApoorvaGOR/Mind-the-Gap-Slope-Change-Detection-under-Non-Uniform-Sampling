@@ -10,7 +10,12 @@ DATA = ROOT / "data"
 START = datetime(2021, 9, 12, tzinfo=timezone.utc)
 END = datetime(2021, 9, 14, 8, tzinfo=timezone.utc)
 AUSTIN = "48015"
-WINDOWS = {"56h": START, "8h": datetime(2021, 9, 14, tzinfo=timezone.utc)}
+LANDFALL = datetime(2021, 9, 14, 5, 30, tzinfo=timezone.utc)
+WINDOWS = {
+    "to_landfall": (START, LANDFALL),
+    "56h": (START, END),
+    "8h": (datetime(2021, 9, 14, tzinfo=timezone.utc), END),
+}
 
 
 def read_rows(path, delimiter=","):
@@ -77,10 +82,11 @@ def build_panels():
             raise ValueError(f"Unexpected source observation: {key}")
         observations[key] = int(row["customers_out"] or "0")
 
-    for window, start in WINDOWS.items():
+    footprint = {r["county_fips"] for r in read_rows(DATA / "counties_34kt.csv")}
+    for window, (start, end) in WINDOWS.items():
         timestamps = [
             start + timedelta(minutes=15 * i)
-            for i in range((END - start) // timedelta(minutes=15) + 1)
+            for i in range((end - start) // timedelta(minutes=15) + 1)
         ]
         rows = []
         for timestamp in timestamps:
@@ -99,6 +105,15 @@ def build_panels():
                     timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"), f"{hours:g}", fips, county["county"],
                     value, customer_rate, resident_rate,
                 ))
+        if window == "to_landfall":
+            selected = [r[:5] for r in rows if r[2] in footprint]
+            if not footprint or len(selected) != len(footprint) * len(timestamps):
+                raise ValueError("Incomplete wind footprint panel")
+            write_rows(
+                DATA / "texas_outages_34kt_to_landfall.csv",
+                ["timestamp_utc", "elapsed_hours", "county_fips", "county", "customers_out"],
+                selected,
+            )
         write_rows(
             DATA / f"texas_outages_{window}.csv",
             [
