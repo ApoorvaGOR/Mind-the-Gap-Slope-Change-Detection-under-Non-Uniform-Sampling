@@ -1,4 +1,4 @@
-"""Export FD001 training engine 1 from the workshop's pinned workbook."""
+"""Export FD001 training engine 1 from the included C-MAPSS workbook."""
 
 import csv
 from itertools import takewhile
