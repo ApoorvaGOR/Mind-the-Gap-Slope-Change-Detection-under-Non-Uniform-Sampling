@@ -174,11 +174,26 @@ def main():
     counties = sorted(range(len(nicholas.names)),
                       key=lambda index: (-nicholas.peak_outage_counts[index], index))[:2]
     sensors = [cmapss.names.index(sensor) for sensor in ("sensor_14", "sensor_08")]
-    paper_figure("representative_fits", [
+    panels = [
         (helene, fits[helene.key, "dense"], [0, 1]),
         (nicholas, outage_fit, counties),
         (cmapss, engine_fit, sensors),
-    ], "Shared-breakpoint fits across real datasets")
+    ]
+    paper_figure("representative_fits", panels, "Shared-breakpoint fits across real datasets")
+    output = ROOT.parent / "plots" / "individual"
+    output.mkdir(parents=True, exist_ok=True)
+    for data, fit, channels in panels:
+        for channel in channels:
+            fig, ax = plt.subplots(figsize=(4.2, 2.45))
+            fig.subplots_adjust(left=.19, right=.955, bottom=.22, top=.955)
+            draw_channel(ax, data, fit, channel)
+            ax.set_title("", loc="left")
+            label = data.labels[channel].lower().split(" (")[0].replace(" ", "_")
+            if data.event_hour is not None:
+                ax.xaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
+            fig.savefig(output / f"{data.key}_{label}.pdf",
+                        metadata={"CreationDate": None, "ModDate": None})
+            plt.close(fig)
 
 
 if __name__ == "__main__":
