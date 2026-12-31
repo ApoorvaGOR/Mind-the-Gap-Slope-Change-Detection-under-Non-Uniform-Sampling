@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 START = datetime(2021, 9, 12, tzinfo=timezone.utc)
 END = datetime(2021, 9, 14, 8, tzinfo=timezone.utc)
-AUSTIN = "48015"
 LANDFALL = datetime(2021, 9, 14, 5, 30, tzinfo=timezone.utc)
 WINDOWS = {
     "to_landfall": (START, LANDFALL),
@@ -30,7 +29,7 @@ def write_rows(path, header, rows):
         writer.writerows(rows)
 
 
-def extract_sources(outages, mcc, population, geography):
+def extract_sources(outages, geography):
     counties = {
         row["STATE"] + row["COUNTY"]: row["NAME"].removesuffix(", Texas")
         for row in read_rows(geography, "|")
@@ -39,23 +38,7 @@ def extract_sources(outages, mcc, population, geography):
     if len(counties) != 254:
         raise ValueError(f"Expected 254 Texas counties, got {len(counties)}")
 
-    customers = {
-        row["County_FIPS"].zfill(5): int(row["Customers"])
-        for row in read_rows(mcc)
-        if row["County_FIPS"].zfill(5) in counties
-    }
-    austin_population = next(
-        row["B01003_E001"] for row in read_rows(population, "|")
-        if row["GEO_ID"] == "0500000US48015"
-    )
-    write_rows(
-        DATA / "counties.csv",
-        ["county_fips", "county", "modeled_electric_customers_2022", "acs_population_2017_2021"],
-        (
-            (fips, name, customers[fips], austin_population if fips == AUSTIN else "")
-            for fips, name in sorted(counties.items())
-        ),
-    )
+    write_rows(DATA / "counties.csv", ["county_fips", "county"], sorted(counties.items()))
 
     start = START.strftime("%Y-%m-%d %H:%M:%S")
     end = END.strftime("%Y-%m-%d %H:%M:%S")
@@ -93,20 +76,13 @@ def build_panels():
             hours = (timestamp - start).total_seconds() / 3600
             for county in counties:
                 fips = county["county_fips"]
-                customers = int(county["modeled_electric_customers_2022"])
-                population = county["acs_population_2017_2021"]
                 value = observations.get((fips, timestamp), 0)
-                customer_rate = f"{100 * value / customers:.8f}"
-                resident_rate = (
-                    f"{1000 * value / int(population):.8f}"
-                    if population else ""
-                )
                 rows.append((
                     timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"), f"{hours:g}", fips, county["county"],
-                    value, customer_rate, resident_rate,
+                    value,
                 ))
         if window == "to_landfall":
-            selected = [r[:5] for r in rows if r[2] in footprint]
+            selected = [r for r in rows if r[2] in footprint]
             if not footprint or len(selected) != len(footprint) * len(timestamps):
                 raise ValueError("Incomplete wind footprint panel")
             write_rows(
@@ -118,7 +94,6 @@ def build_panels():
             DATA / f"texas_outages_{window}.csv",
             [
                 "timestamp_utc", "elapsed_hours", "county_fips", "county", "customers_out",
-                "pct_modeled_electric_customers_out", "customers_out_per_1000_acs_residents",
             ],
             rows,
         )
@@ -127,9 +102,9 @@ def build_panels():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--sources", type=Path, nargs=4,
-        metavar=("OUTAGE_CSV", "MCC_CSV", "ACS_B01003_DAT", "ACS_GEOGRAPHY_TXT"),
-        help="Refresh the extracts from the four original downloads before building the panels.",
+        "--sources", type=Path, nargs=2,
+        metavar=("OUTAGE_CSV", "GEOGRAPHY_TXT"),
+        help="Refresh the extracts from the two original downloads before building the panels.",
     )
     args = parser.parse_args()
     if args.sources:
