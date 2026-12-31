@@ -3,6 +3,7 @@
 import csv
 from datetime import timedelta
 import os
+from shutil import copyfile
 from pathlib import Path
 
 os.environ.setdefault("MPLBACKEND", "Agg")
@@ -156,6 +157,9 @@ def paper_figure(filename, panels, title):
     fig.savefig(FIGURES / f"{filename}.pdf", metadata={"CreationDate": None, "ModDate": None})
     fig.savefig(FIGURES / f"{filename}.png", dpi=200)
     plt.close(fig)
+    plots = ROOT.parent / "plots"
+    plots.mkdir(exist_ok=True)
+    copyfile(FIGURES / f"{filename}.pdf", plots / f"{filename}.pdf")
 
 
 def main():
