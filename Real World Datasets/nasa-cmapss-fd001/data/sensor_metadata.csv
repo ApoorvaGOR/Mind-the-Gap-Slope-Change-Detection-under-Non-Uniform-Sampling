@@ -1,0 +1,22 @@
+column,workbook_label,symbol,description,unit
+sensor_01,Sensor 01,T2,Total temperature at fan inlet,deg R
+sensor_02,Sensor 02,T24,Total temperature at LPC outlet,deg R
+sensor_03,Sensor 03,T30,Total temperature at HPC outlet,deg R
+sensor_04,Sensor 04,T50,Total temperature at LPT outlet,deg R
+sensor_05,Sensor 05,P2,Pressure at fan inlet,psia
+sensor_06,Sensor 06,P15,Total pressure in bypass duct,psia
+sensor_07,Sensor 07,P30,Total pressure at HPC outlet,psia
+sensor_08,Sensor 08,Nf,Physical fan speed,rpm
+sensor_09,Sensor 09,Nc,Physical core speed,rpm
+sensor_10,Sensor 10,epr,Engine pressure ratio (P50/P2),dimensionless
+sensor_11,Sensor 11,Ps30,Static pressure at HPC outlet,psia
+sensor_12,Sensor 12,phi,Ratio of fuel flow to Ps30,(lbm/s)/psi
+sensor_13,Sensor 13,NRf,Corrected fan speed,rpm
+sensor_14,Sensor 14,NRc,Corrected core speed,rpm
+sensor_15,Sensor 15,BPR,Bypass ratio,dimensionless
+sensor_16,Sensor 16,farB,Burner fuel-air ratio,dimensionless
+sensor_17,Sensor 17,htBleed,Bleed enthalpy,not specified
+sensor_18,Sensor 18,Nf_dmd,Demanded fan speed,rpm
+sensor_19,Sensor 19,PCNfR_dmd,Demanded corrected fan speed,rpm
+sensor_20,Sensor 20,W31,HPT coolant bleed,lbm/s
+sensor_21,Sensor 21,W32,LPT coolant bleed,lbm/s
