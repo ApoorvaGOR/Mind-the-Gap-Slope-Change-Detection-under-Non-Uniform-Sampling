@@ -2,12 +2,18 @@
 
 import argparse
 import csv
+import hashlib
+import shutil
 from collections import defaultdict
 from decimal import Decimal
 from pathlib import Path
 from statistics import mean
+from tempfile import TemporaryDirectory
+from urllib.request import urlopen
 
 DATA = Path(__file__).resolve().parents[1] / "data"
+SOURCE_URL = "https://physionet.org/files/treadmill-exercise-cardioresp/1.0.1/test_measure.csv"
+SOURCE_SHA256 = "3b5ed5586dc7412ccdfb26f804e29c06482a2a1df2060399c2731ebc68d4613d"
 TESTS = ("824_1", "2_1")
 SOURCE_FIELDS = ("time", "Speed", "HR", "VO2", "VCO2", "RR", "VE", "ID_test", "ID")
 SIGNALS = {
@@ -41,6 +47,18 @@ def extract_source(path):
             raise ValueError(f"Source file contains no records for test {test}")
     for test, rows in rows_by_test.items():
         write_rows(DATA / f"source_{test}.csv", SOURCE_FIELDS, rows)
+
+
+def download_source():
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "test_measure.csv"
+        with urlopen(SOURCE_URL, timeout=60) as response, path.open("wb") as file:
+            shutil.copyfileobj(response, file)
+        with path.open("rb") as file:
+            checksum = hashlib.file_digest(file, "sha256").hexdigest()
+        if checksum != SOURCE_SHA256:
+            raise ValueError("Downloaded PhysioNet file does not match the v1.0.1 checksum")
+        extract_source(path)
 
 
 def prepare_test(test):
@@ -83,10 +101,14 @@ def prepare_test(test):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, help="PhysioNet v1.0.1 test_measure.csv")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--source", type=Path, help="PhysioNet v1.0.1 test_measure.csv")
+    source.add_argument("--download", action="store_true", help="Download and verify the PhysioNet source")
     args = parser.parse_args()
     DATA.mkdir(exist_ok=True)
-    if args.source:
+    if args.download:
+        download_source()
+    elif args.source:
         extract_source(args.source)
     events = [prepare_test(test) for test in TESTS]
     write_rows(

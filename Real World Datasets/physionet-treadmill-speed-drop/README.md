@@ -22,7 +22,13 @@ The script averages available physiological measurements that share a timestamp.
 
 ## Rebuild and cite
 
-From this folder, run `python3 scripts/prepare_data.py` to regenerate the processed CSVs from the local source extracts. To rebuild the extracts too, download PhysioNet's [test_measure.csv](https://physionet.org/files/treadmill-exercise-cardioresp/1.0.1/test_measure.csv) and pass its path:
+From a fresh checkout, run the following command from this folder with Python 3.11 or later. It populates the [data folder](data/README.md) with both source extracts, both processed CSVs, and the speed-drop events CSV.
+
+```sh
+python3 scripts/prepare_data.py --download
+```
+
+Run `python3 scripts/prepare_data.py` to regenerate the processed CSVs from existing source extracts. If you already have the full PhysioNet [test_measure.csv](https://physionet.org/files/treadmill-exercise-cardioresp/1.0.1/test_measure.csv), pass its path to rebuild the extracts too.
 
 ```sh
 python3 scripts/prepare_data.py --source /path/to/test_measure.csv
