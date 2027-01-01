@@ -24,7 +24,7 @@ The USGS fit uses the original paired timestamps and preserves sampling gaps. Fo
 
 ## Figures and tables
 
-- [Individual PDFs and plotting script](../plots/README.md). **Static preview** ([vector PDF](../pplots/Real_World_Data_plots/representative_fits.pdf) · [PNG](../pplots/Real_World_Data_plots/representative_fits.png)).
+- [Individual PDFs and plotting script](../plots/README.md). **Static preview** ([vector PDF](../plots/real_world_data/representative_fits.pdf) · [PNG](../plots/real_world_data/representative_fits.png)).
 - **Fit summary** ([CSV](results/fit_summary.csv)). Breakpoints, linear baselines, fitted SSE and numerical bounds in objective units. UTC values are displayed to seconds for aligning series and events.
 - **Channel coefficients** ([CSV](results/channel_coefficients.csv)). Native-unit intercepts, slopes, slope changes and response divisors for every channel. The intercept corresponds to time zero on that dataset's axis.
 - **Sparse checkpoints** ([CSV](results/sparse_checkpoints.csv)). Feasible SSE, numerical lower bounds, absolute gaps and interval counts by refinement depth.

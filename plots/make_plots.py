@@ -14,7 +14,7 @@ import numpy as np
 PLOTS = Path(__file__).resolve().parent
 OPTIMIZATION = PLOTS.parent / "optimization problem"
 RESULTS = OPTIMIZATION / "results"
-OUTPUT = PLOTS.parent / "pplots" / "Real_World_Data_plots"
+OUTPUT = PLOTS / "real_world_data"
 
 # Share the solver's loader so observations, time axes and channel IDs match.
 # real_data.py reads the three prepared CSVs under Real World Datasets/.
