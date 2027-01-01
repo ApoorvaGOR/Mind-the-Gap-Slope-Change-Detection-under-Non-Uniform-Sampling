@@ -16,3 +16,4 @@ if __name__ == "__main__":
     for folder in (storm, data / "usgs-02336000-chattahoochee-helene", data / "nasa-cmapss-fd001"):
         run(folder, "scripts/prepare_data.py")
     run(ROOT / "optimization problem", "run_analysis.py")
+    run(ROOT / "plots", "make_plots.py")

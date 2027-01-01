@@ -24,7 +24,7 @@ The USGS fit uses the original paired timestamps and preserves sampling gaps. Fo
 
 ## Figures and tables
 
-- **Representative fits** ([vector PDF](figures/representative_fits.pdf) · [PNG](figures/representative_fits.png)).
+- [Individual PDFs and plotting script](../plots/README.md). **Static preview** ([vector PDF](figures/representative_fits.pdf) · [PNG](figures/representative_fits.png)).
 - **Fit summary** ([CSV](results/fit_summary.csv)). Breakpoints, linear baselines, fitted SSE and numerical bounds in objective units. UTC values are displayed to seconds for aligning series and events.
 - **Channel coefficients** ([CSV](results/channel_coefficients.csv)). Native-unit intercepts, slopes, slope changes and response divisors for every channel. The intercept corresponds to time zero on that dataset's axis.
 - **Sparse checkpoints** ([CSV](results/sparse_checkpoints.csv)). Feasible SSE, numerical lower bounds, absolute gaps and interval counts by refinement depth.
@@ -46,6 +46,7 @@ From this folder, with Python 3.10 or later:
 ```sh
 python3 -m pip install -r requirements.txt
 python3 run_analysis.py
+python3 ../plots/make_plots.py
 ```
 
-The runner reads the checked-in dataset CSVs and writes the figures and tables locally. The PDFs use vector graphics and embedded fonts.
+The first command after installation writes the fit tables. The second reads those tables and the prepared data to generate six individual plots. The PDFs use vector graphics and embedded fonts.

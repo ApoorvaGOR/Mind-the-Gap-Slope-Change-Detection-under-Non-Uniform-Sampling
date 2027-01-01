@@ -11,7 +11,7 @@ in our computational experiments.
 
 [![Observed and fitted series for river discharge and stage, Texas power outages, and two turbofan sensors](../optimization%20problem/figures/representative_fits.png)](../plots/representative_fits.pdf)
 
-[Download the vector PDF](../plots/representative_fits.pdf) · [Fitting methods and results](../optimization%20problem/README.md)
+[Individual vector PDFs and plotting instructions](../plots/README.md) · [Fitting methods and results](../optimization%20problem/README.md)
 
 - **A. Chattahoochee River.** Discharge and river stage share a fitted breakpoint during Hurricane Helene.
 - **B. Hurricane Nicholas.** The fit uses absolute outage counts across 24 Texas counties in the 34-knot wind footprint over the 53.5 hours ending at landfall. Brazoria and Harris had the two largest peak counts.
