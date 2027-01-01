@@ -57,7 +57,7 @@ def plot_series(data, channel, z, coefficients):
     if data.event_hour is not None:
         ax.set_xticks([*np.arange(0, x[-1], 8), x[-1]])
         ax.xaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
-    ax.set_xlim(x[0], x[-1])
+    ax.margins(x=0.02)
     ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
     ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.8g}"))
     ax.tick_params(length=3, width=.65, labelsize=8, color="#8798a0", labelcolor=INK)
