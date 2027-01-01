@@ -1,7 +1,7 @@
 # Mind-the-Gap-Slope-Change-Detection-under-Non-Uniform-Sampling
 ## Reproduce the real-data experiments
 
-Keep [Real World Datasets](Real%20World%20Datasets/README.md) and [optimization problem](optimization%20problem/README.md) together at the repository root. The first contains the source snapshots and preprocessing scripts. The second contains the solver and results. [Plots](plots/README.md) contains the separate plotting script and individual PDFs.
+Keep [Real World Datasets](Real%20World%20Datasets/README.md) and [optimization problem](optimization%20problem/README.md) together at the repository root. The first contains the source snapshots and preprocessing scripts. The second contains the solver and results. [Plots](plots/README.md) contains the plotting script. The [individual PDFs](pplots/Real_World_Data_plots/) are saved under `pplots/Real_World_Data_plots/`.
 
 From the repository root, use Python 3.14.2 for the tested environment. On macOS or Linux, run
 

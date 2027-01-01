@@ -14,7 +14,7 @@ import numpy as np
 PLOTS = Path(__file__).resolve().parent
 OPTIMIZATION = PLOTS.parent / "optimization problem"
 RESULTS = OPTIMIZATION / "results"
-OUTPUT = PLOTS / "individual"
+OUTPUT = PLOTS.parent / "pplots" / "Real_World_Data_plots"
 
 # Share the solver's loader so observations, time axes and channel IDs match.
 # real_data.py reads the three prepared CSVs under Real World Datasets/.
@@ -77,7 +77,7 @@ def plot_series(data, channel, z, coefficients):
 
 def main():
     plt.rcParams["pdf.fonttype"] = 42
-    OUTPUT.mkdir(exist_ok=True)
+    OUTPUT.mkdir(parents=True, exist_ok=True)
     summary = read_results("fit_summary.csv", ("dataset", "method"))
     coefficients = read_results("channel_coefficients.csv", ("dataset", "method", "channel"))
     river, storm, engine = load_datasets()
@@ -100,7 +100,7 @@ def main():
             row = coefficients[data.key, method, name]
             files.append(plot_series(data, data.names.index(name), float(fit["breakpoint"]), row))
 
-    with ZipFile(PLOTS / "individual-fits.zip", "w") as archive:
+    with ZipFile(OUTPUT / "individual-fits.zip", "w") as archive:
         for path in files:
             archive.write(path, path.name)
 

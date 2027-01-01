@@ -9,7 +9,7 @@ in our computational experiments.
 
 ## Representative fits
 
-[![Observed and fitted series for river discharge and stage, Texas power outages, and two turbofan sensors](../optimization%20problem/figures/representative_fits.png)](../plots/representative_fits.pdf)
+[![Observed and fitted series for river discharge and stage, Texas power outages, and two turbofan sensors](../pplots/Real_World_Data_plots/representative_fits.png)](../pplots/Real_World_Data_plots/representative_fits.pdf)
 
 [Individual vector PDFs and plotting instructions](../plots/README.md) · [Fitting methods and results](../optimization%20problem/README.md)
 
